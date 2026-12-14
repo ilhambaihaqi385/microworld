@@ -3,18 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MicroWorld — Ringkasan &amp; Admin</title>
+    <title>MicroWorld — Admin Dashboard</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
     <style>
         :root {
-            --sidebar-bg: #0f172a;
-            --sidebar-card: #1e293b;
-            --bg-main: #f8fafc;
+            --bg-page: #f8fafc;
             --surface: #ffffff;
-            --surface-muted: #f1f5f9;
             --border: #e2e8f0;
             --text-main: #0f172a;
             --text-muted: #64748b;
@@ -22,40 +18,30 @@
             --blue-700: #1d4ed8;
             --blue-50: #eff6ff;
             --blue-100: #dbeafe;
-            --blue-900: #1e3a8a;
-            --success-bg: #f0fdf4;
-            --success-border: #bbf7d0;
-            --success-text: #15803d;
-            --danger-bg: #fef2f2;
-            --danger-border: #fecaca;
-            --danger-text: #b91c1c;
+            --sidebar-bg: #0f172a;
+            --sidebar-text: #cbd5e1;
+            --sidebar-hover: #1e293b;
         }
 
-        * {
-            box-sizing: border-box;
-        }
+        * { box-sizing: border-box; }
 
         body {
             margin: 0;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: var(--bg-main);
+            background: var(--bg-page);
             color: var(--text-main);
         }
 
-        .layout-shell {
-            display: flex;
-            min-height: 100vh;
-        }
+        .app-shell { display: flex; min-height: 100vh; }
 
-        /* Left Sidebar */
         .sidebar {
-            width: 245px;
-            flex-shrink: 0;
+            width: 248px;
             background: var(--sidebar-bg);
-            color: #e2e8f0;
+            color: var(--sidebar-text);
             display: flex;
             flex-direction: column;
             justify-content: space-between;
+            flex-shrink: 0;
             padding: 20px 14px;
         }
 
@@ -64,153 +50,123 @@
             align-items: center;
             gap: 10px;
             padding: 4px 8px 18px;
-            border-bottom: 1px solid rgba(148, 163, 184, 0.16);
-            margin-bottom: 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            margin-bottom: 16px;
         }
 
-        .brand-mark {
+        .brand-badge {
             width: 34px;
             height: 34px;
             border-radius: 9px;
             background: var(--blue-600);
             color: #ffffff;
+            font-weight: 700;
+            font-size: 13px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: 700;
-            font-size: 14px;
         }
 
-        .brand-name {
-            font-weight: 700;
-            font-size: 15px;
-            color: #ffffff;
-        }
+        .brand-name { color: #ffffff; font-weight: 700; font-size: 15px; }
 
-        .brand-role {
-            font-size: 11px;
-            background: var(--sidebar-card);
+        .admin-tag {
+            background: rgba(37, 99, 235, 0.25);
             color: #93c5fd;
+            font-size: 10px;
+            font-weight: 600;
             padding: 2px 7px;
             border-radius: 999px;
-            margin-left: auto;
         }
 
-        .nav-list {
+        .nav-item {
             display: flex;
-            flex-direction: column;
-            gap: 4px;
-        }
-
-        .nav-btn {
-            width: 100%;
-            text-align: left;
-            background: transparent;
-            border: none;
-            color: #cbd5e1;
+            align-items: center;
+            justify-content: space-between;
             padding: 10px 12px;
             border-radius: 9px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--sidebar-text);
+            text-decoration: none;
             font-size: 13px;
             font-weight: 500;
+            margin-bottom: 4px;
+            background: transparent;
+            border: none;
+            width: 100%;
+            text-align: left;
             cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
         }
 
-        .nav-btn:hover {
-            background: rgba(255, 255, 255, 0.06);
-            color: #ffffff;
-        }
+        .nav-item:hover { background: var(--sidebar-hover); color: #ffffff; }
+        .nav-item.active { background: var(--blue-600); color: #ffffff; font-weight: 600; }
 
-        .nav-btn.active {
-            background: var(--blue-600);
+        .nav-count {
+            background: rgba(255, 255, 255, 0.14);
             color: #ffffff;
+            font-size: 11px;
             font-weight: 600;
-        }
-
-        .nav-link-ext {
-            text-decoration: none;
-            color: #94a3b8;
-            padding: 9px 12px;
-            border-radius: 9px;
-            font-size: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: 8px;
-        }
-
-        .nav-link-ext:hover {
-            color: #ffffff;
-            background: rgba(255, 255, 255, 0.05);
+            padding: 2px 8px;
+            border-radius: 999px;
         }
 
         .sidebar-footer {
-            background: var(--sidebar-card);
-            border: 1px solid rgba(148, 163, 184, 0.16);
-            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 11px;
             padding: 12px;
             font-size: 12px;
         }
 
         .sidebar-footer-label {
             font-size: 10px;
-            letter-spacing: 0.6px;
-            color: #94a3b8;
+            letter-spacing: 0.05em;
             text-transform: uppercase;
+            color: #94a3b8;
             margin-bottom: 4px;
         }
 
-        /* Main Area */
-        .main-content {
-            flex: 1;
-            min-width: 0;
-            padding: 24px 28px 56px;
+        .main-content { flex: 1; padding: 26px 28px; min-width: 0; }
+        .top-bar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; }
+        .page-title { margin: 0; font-size: 24px; font-weight: 700; color: var(--text-main); }
+        .page-date { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+
+        .tab-section { display: none; }
+        .tab-section.active { display: block; }
+
+        .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: start; }
+        .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+
+        @media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 960px) {
+            .app-shell { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .grid-2, .stats-grid { grid-template-columns: 1fr; }
         }
 
-        .top-bar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 14px;
-            margin-bottom: 20px;
-        }
+        .panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+        .stat-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+        .stat-value { font-size: 24px; font-weight: 700; color: var(--text-main); margin-top: 4px; }
+        .stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
 
-        .page-title {
-            margin: 0;
-            font-size: 24px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
+        .panel-title { margin: 0 0 4px; font-size: 16px; font-weight: 700; color: var(--text-main); }
+        .panel-desc { margin: 0 0 16px; font-size: 12px; color: var(--text-muted); }
+        .form-group { margin-bottom: 13px; }
+        .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-main); margin-bottom: 6px; }
 
-        .page-date {
-            margin: 3px 0 0;
-            font-size: 13px;
-            color: var(--text-muted);
-        }
-
-        .top-actions {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        .btn-outline-blue {
-            background: var(--surface);
-            color: var(--blue-700);
-            border: 1px solid #bfdbfe;
+        .form-control, .form-textarea, .form-select {
+            width: 100%;
+            border: 1px solid var(--border);
             border-radius: 9px;
-            padding: 8px 14px;
+            padding: 9px 12px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
+            color: var(--text-main);
+            background: var(--surface);
         }
 
-        .btn-outline-blue:hover {
-            background: var(--blue-50);
+        .form-control:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--blue-600);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
         }
 
         .btn-solid-blue {
@@ -219,776 +175,213 @@
             border: none;
             border-radius: 9px;
             padding: 9px 16px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-size: 13px;
             font-weight: 600;
             cursor: pointer;
         }
 
-        .btn-solid-blue:hover {
-            background: var(--blue-700);
+        .btn-solid-blue:hover { background: var(--blue-700); }
+
+        .btn-outline-blue {
+            background: var(--blue-50);
+            color: var(--blue-700);
+            border: 1px solid var(--blue-100);
+            border-radius: 8px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
         }
 
         .btn-danger-soft {
-            background: var(--danger-bg);
-            color: var(--danger-text);
-            border: 1px solid var(--danger-border);
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
             border-radius: 8px;
-            padding: 6px 11px;
-            font-size: 12px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
             font-weight: 600;
             cursor: pointer;
         }
 
-        /* KPI Row */
-        .kpi-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 14px;
-            margin-bottom: 18px;
-        }
-
-        .kpi-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 16px 18px;
-        }
-
-        .kpi-card.featured {
-            background: var(--blue-600);
-            border-color: var(--blue-600);
-            color: #ffffff;
-        }
-
-        .kpi-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-bottom: 10px;
-        }
-
-        .kpi-card.featured .kpi-head {
-            color: var(--blue-100);
-        }
-
-        .kpi-value {
-            font-size: 28px;
-            font-weight: 700;
-            line-height: 1.1;
-            margin-bottom: 8px;
-        }
-
-        .kpi-sub {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .kpi-card.featured .kpi-sub {
-            color: #eff6ff;
-        }
+        .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .data-table th, .data-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+        .data-table th { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); background: #f8fafc; }
 
         .pill-badge {
             display: inline-block;
-            padding: 2px 8px;
-            border-radius: 999px;
-            font-size: 11px;
-            font-weight: 600;
             background: var(--blue-50);
             color: var(--blue-700);
-            margin-right: 4px;
-        }
-
-        .kpi-card.featured .pill-badge {
-            background: rgba(255, 255, 255, 0.2);
-            color: #ffffff;
-        }
-
-        /* Charts & Panels */
-        .analytics-grid {
-            display: grid;
-            grid-template-columns: 1.65fr 1fr;
-            gap: 16px;
-            margin-bottom: 18px;
-        }
-
-        .bottom-grid {
-            display: grid;
-            grid-template-columns: 1.25fr 1fr;
-            gap: 16px;
-            margin-bottom: 18px;
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px;
-            margin-bottom: 18px;
-        }
-
-        .panel-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 18px 20px;
-            margin-bottom: 16px;
-        }
-
-        .panel-title {
-            margin: 0 0 4px;
-            font-size: 15px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .panel-desc {
-            margin: 0 0 14px;
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .tab-section {
-            display: none;
-        }
-
-        .tab-section.active {
-            display: block;
-        }
-
-        /* Donut + Legend */
-        .donut-wrap {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-        }
-
-        .donut-box {
-            position: relative;
-            width: 132px;
-            height: 132px;
-            flex-shrink: 0;
-        }
-
-        .donut-center {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            pointer-events: none;
-        }
-
-        .donut-num {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--text-main);
-        }
-
-        .donut-lbl {
-            font-size: 10px;
-            color: var(--text-muted);
-        }
-
-        .legend-list {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-            font-size: 12px;
-        }
-
-        .legend-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-        }
-
-        .legend-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            display: inline-block;
-            margin-right: 7px;
-        }
-
-        /* Rank & Activity Lists */
-        .rank-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 9px 0;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .rank-item:last-child {
-            border-bottom: none;
-        }
-
-        .rank-num {
-            width: 18px;
-            font-size: 12px;
-            font-weight: 700;
-            color: var(--text-muted);
-        }
-
-        .rank-thumb {
-            width: 34px;
-            height: 34px;
-            border-radius: 8px;
-            background: var(--blue-50);
-            border: 1px solid var(--blue-100);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            flex-shrink: 0;
             font-size: 11px;
-            font-weight: 700;
-            color: var(--blue-700);
-        }
-
-        .rank-thumb img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .progress-track {
-            height: 6px;
-            background: var(--surface-muted);
-            border-radius: 999px;
-            overflow: hidden;
-            margin-top: 5px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: var(--blue-600);
-            border-radius: 999px;
-        }
-
-        .activity-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            padding: 9px 0;
-            border-bottom: 1px solid var(--border);
-            font-size: 12px;
-        }
-
-        .activity-item:last-child {
-            border-bottom: none;
-        }
-
-        .avatar-circle {
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            background: var(--blue-100);
-            color: var(--blue-900);
-            font-weight: 700;
-            font-size: 11px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-        }
-
-        /* Forms & Cards */
-        .form-group {
-            margin-bottom: 12px;
-        }
-
-        .form-label {
-            display: block;
-            font-size: 12px;
             font-weight: 600;
-            margin-bottom: 5px;
-            color: var(--text-main);
-        }
-
-        .form-control,
-        .form-select,
-        .form-textarea {
-            width: 100%;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 8px 11px;
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            font-size: 13px;
-            color: var(--text-main);
-            background: var(--surface);
-        }
-
-        .form-control:focus,
-        .form-select:focus,
-        .form-textarea:focus {
-            outline: none;
-            border-color: var(--blue-600);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-        }
-
-        .form-row-3 {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .form-row-2 {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 12px;
-        }
-
-        .items-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
-            gap: 14px;
-        }
-
-        .micro-card {
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px;
-            background: var(--surface);
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-            gap: 10px;
-        }
-
-        .micro-img-box {
-            height: 115px;
-            border-radius: 8px;
-            background: var(--surface-muted);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .micro-img-box img {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-        }
-
-        .alert-box {
-            border-radius: 10px;
-            padding: 11px 15px;
-            margin-bottom: 16px;
-            font-size: 13px;
-            font-weight: 500;
-        }
-
-        .alert-success {
-            background: var(--success-bg);
-            border: 1px solid var(--success-border);
-            color: var(--success-text);
-        }
-
-        .alert-danger {
-            background: var(--danger-bg);
-            border: 1px solid var(--danger-border);
-            color: var(--danger-text);
-        }
-
-        table.data-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 13px;
-        }
-
-        table.data-table th,
-        table.data-table td {
-            padding: 10px 12px;
-            text-align: left;
-            border-bottom: 1px solid var(--border);
-        }
-
-        table.data-table th {
-            background: var(--surface-muted);
-            color: var(--text-muted);
-            font-size: 12px;
-            font-weight: 600;
-        }
-
-        @media (max-width: 980px) {
-            .layout-shell {
-                flex-direction: column;
-            }
-
-            .sidebar {
-                width: 100%;
-            }
-
-            .kpi-grid,
-            .analytics-grid,
-            .bottom-grid,
-            .grid-2,
-            .form-row-3,
-            .form-row-2 {
-                grid-template-columns: 1fr;
-            }
+            padding: 3px 9px;
+            border-radius: 999px;
         }
     </style>
 </head>
 <body>
-<div class="layout-shell">
-    {{-- Sidebar --}}
+<div class="app-shell">
     <aside class="sidebar">
         <div>
             <div class="brand-box">
-                <div class="brand-mark">MW</div>
+                <div class="brand-badge">MW</div>
                 <span class="brand-name">MicroWorld</span>
-                <span class="brand-role">Admin</span>
+                <span class="admin-tag">Admin</span>
             </div>
 
-            <div class="nav-list">
-                <button type="button" class="nav-btn active" data-target="sec-ringkasan">
-                    <span>Ringkasan</span>
-                </button>
-                <button type="button" class="nav-btn" data-target="sec-mikroorganisme">
-                    <span>Mikroorganisme &amp; 3D</span>
-                    <span class="pill-badge">{{ $microorganisms->count() }}</span>
-                </button>
-                <button type="button" class="nav-btn" data-target="sec-koleksi">
-                    <span>Collection 3D</span>
-                    <span class="pill-badge">{{ $collections->count() }}</span>
-                </button>
-                <button type="button" class="nav-btn" data-target="sec-akun">
-                    <span>Akun Pengguna</span>
-                    <span class="pill-badge">{{ $users->count() }}</span>
-                </button>
-            </div>
+            <button type="button" class="nav-item active" data-tab="ringkasan">
+                <span>Ringkasan</span>
+            </button>
 
-            <a href="{{ url('/api/v1/microorganisms') }}" target="_blank" class="nav-link-ext">
-                <span>Dokumentasi / Endpoint API</span>
+            <button type="button" class="nav-item" data-tab="koleksi">
+                <span>Collection 3D</span>
+                <span class="nav-count">{{ $collections->count() }}</span>
+            </button>
+
+            <button type="button" class="nav-item" data-tab="mikro">
+                <span>Item Mikroorganisme</span>
+                <span class="nav-count">{{ $microorganisms->count() }}</span>
+            </button>
+
+            <button type="button" class="nav-item" data-tab="akun">
+                <span>Akun Pengguna</span>
+                <span class="nav-count">{{ $users->count() }}</span>
+            </button>
+
+            <a href="{{ url('/api/v1/collections') }}" target="_blank" class="nav-item">
+                <span>Endpoint API Collections</span>
+                <span>↗</span>
+            </a>
+            <a href="{{ url('/api/v1/microorganisms') }}" target="_blank" class="nav-item">
+                <span>Endpoint API Microorganisms</span>
                 <span>↗</span>
             </a>
         </div>
 
         <div class="sidebar-footer">
             <div class="sidebar-footer-label">Masuk Sebagai</div>
-            <div style="font-weight: 700; color: #ffffff;">Admin MicroWorld</div>
-            <div style="color: #94a3b8; font-size: 11px;">microworld.local</div>
+            <div style="font-weight: 700; color: #ffffff;">{{ session('admin_username', 'kelompok 14') }}</div>
+            <div style="color: #94a3b8; font-size: 11px; margin-bottom: 8px;">MicroWorld Admin</div>
+            <form action="{{ route('admin.logout') }}" method="POST">
+                @csrf
+                <button type="submit" style="width:100%; background:#334155; color:#f8fafc; border:none; border-radius:7px; padding:6px 10px; font-size:11px; font-weight:600; cursor:pointer;">
+                    Keluar
+                </button>
+            </form>
         </div>
     </aside>
 
-    {{-- Main Content --}}
     <main class="main-content">
         @if (session('success'))
-            <div class="alert-box alert-success">{{ session('success') }}</div>
+            <div style="background:#eff6ff; border:1px solid #bfdbfe; color:#1d4ed8; padding:10px 14px; border-radius:10px; margin-bottom:16px; font-size:13px; font-weight:500;">
+                {{ session('success') }}
+            </div>
         @endif
 
         @if ($errors->any())
-            <div class="alert-box alert-danger">
-                @foreach ($errors->all() as $err)
-                    <div>• {{ $err }}</div>
+            <div style="background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; padding:10px 14px; border-radius:10px; margin-bottom:16px; font-size:13px;">
+                @foreach ($errors->all() as $error)
+                    <div>• {{ $error }}</div>
                 @endforeach
             </div>
         @endif
 
-        {{-- Section 1: Ringkasan (Mirip struktur referensi) --}}
+        {{-- Section 1: Ringkasan --}}
         <section id="sec-ringkasan" class="tab-section active">
             <div class="top-bar">
                 <div>
                     <h1 class="page-title">Ringkasan</h1>
-                    <p class="page-date">Kondisi MicroWorld AR-Book per {{ $todayLabel }}</p>
-                </div>
-                <div class="top-actions">
-                    <button type="button" class="btn-outline-blue" onclick="switchTab('sec-koleksi')">+ Collection 3D</button>
-                    <button type="button" class="btn-solid-blue" onclick="switchTab('sec-mikroorganisme')">+ Mikroorganisme baru</button>
+                    <p class="page-date">Gambaran umum data Collection 3D, mikroorganisme, dan akun pengguna</p>
                 </div>
             </div>
 
-            <div class="kpi-grid">
-                <div class="kpi-card featured">
-                    <div class="kpi-head">
-                        <span>Total akun</span>
-                        <span>👤</span>
-                    </div>
-                    <div class="kpi-value">{{ $users->count() }}</div>
-                    <div class="kpi-sub">
-                        <span class="pill-badge">{{ $collections->count() }} koleksi</span>
-                        <span>terhubung ke AR</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-head">
-                        <span>Pengguna aktif · 7 hari</span>
-                        <span>📈</span>
-                    </div>
-                    <div class="kpi-value">{{ $activeUsers7d }}</div>
-                    <div class="kpi-sub">Memindai marker dalam 7 hari terakhir</div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-head">
-                        <span>Scan tercatat · 7 hari</span>
-                        <span>📷</span>
-                    </div>
-                    <div class="kpi-value">{{ $scans7d }}</div>
-                    <div class="kpi-sub">Akumulasi pemindaian target AR</div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-head">
-                        <span>Item &amp; foto 3D</span>
-                        <span>🧬</span>
-                    </div>
-                    <div class="kpi-value">{{ $unlockedCardsTotal }}</div>
-                    <div class="kpi-sub">{{ $microorganisms->count() }} item aktif di katalog</div>
-                </div>
-            </div>
-
-            <div class="analytics-grid">
+            <div class="stats-grid">
                 <div class="panel-card">
-                    <h2 class="panel-title">Aktivitas 30 hari</h2>
-                    <p class="panel-desc">Scan mikroorganisme &amp; akun baru per hari</p>
-                    <div style="height: 225px;">
-                        <canvas id="activityChart"></canvas>
-                    </div>
+                    <div class="stat-label">Total Collection 3D</div>
+                    <div class="stat-value">{{ $collections->count() }}</div>
+                    <div class="stat-sub">Kelompok koleksi AR</div>
                 </div>
-
                 <div class="panel-card">
-                    <h2 class="panel-title">Kelengkapan koleksi</h2>
-                    <p class="panel-desc">Sebaran akun berdasarkan % item ditemukan</p>
-                    <div class="donut-wrap">
-                        <div class="donut-box">
-                            <canvas id="completionChart"></canvas>
-                            <div class="donut-center">
-                                <span class="donut-num">{{ $completionBuckets['lengkap'] }}</span>
-                                <span class="donut-lbl">koleksi lengkap</span>
-                            </div>
-                        </div>
-                        <div class="legend-list">
-                            <div class="legend-row">
-                                <span><i class="legend-dot" style="background:#cbd5e1;"></i>Belum mulai</span>
-                                <strong>{{ $completionBuckets['belum_mulai'] }}</strong>
-                            </div>
-                            <div class="legend-row">
-                                <span><i class="legend-dot" style="background:#93c5fd;"></i>1–25%</span>
-                                <strong>{{ $completionBuckets['low_1_25'] }}</strong>
-                            </div>
-                            <div class="legend-row">
-                                <span><i class="legend-dot" style="background:#60a5fa;"></i>26–50%</span>
-                                <strong>{{ $completionBuckets['mid_26_50'] }}</strong>
-                            </div>
-                            <div class="legend-row">
-                                <span><i class="legend-dot" style="background:#3b82f6;"></i>51–99%</span>
-                                <strong>{{ $completionBuckets['high_51_99'] }}</strong>
-                            </div>
-                            <div class="legend-row">
-                                <span><i class="legend-dot" style="background:#1d4ed8;"></i>Lengkap</span>
-                                <strong>{{ $completionBuckets['lengkap'] }}</strong>
-                            </div>
-                        </div>
-                    </div>
+                    <div class="stat-label">Total Mikroorganisme</div>
+                    <div class="stat-value">{{ $microorganisms->count() }}</div>
+                    <div class="stat-sub">Target & item koleksi</div>
                 </div>
-            </div>
-
-            <div class="bottom-grid">
                 <div class="panel-card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <h2 class="panel-title" style="margin:0;">Mikroorganisme paling sering ditemukan</h2>
-                        <button type="button" class="btn-outline-blue" style="padding:4px 10px; font-size:11px;" onclick="switchTab('sec-mikroorganisme')">Semua ›</button>
-                    </div>
-                    <p class="panel-desc">% akun yang sudah memindai item</p>
-
-                    @forelse ($topMicroorganisms as $idx => $topItem)
-                        @php
-                            $pct = $users->count() > 0
-                                ? min(100, round(($topItem->user_collections_count / $users->count()) * 100))
-                                : 0;
-                        @endphp
-                        <div class="rank-item">
-                            <span class="rank-num">{{ $idx + 1 }}</span>
-                            <div class="rank-thumb">
-                                @if ($topItem->photo_3d_url)
-                                    <img src="{{ $topItem->photo_3d_url }}" alt="{{ $topItem->name }}">
-                                @else
-                                    {{ strtoupper(substr($topItem->name, 0, 2)) }}
-                                @endif
-                            </div>
-                            <div style="flex:1; min-width:0;">
-                                <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
-                                    <span>{{ $topItem->name }}</span>
-                                    <span style="color:var(--blue-700);">{{ $pct }}% · {{ $topItem->user_collections_count }}</span>
-                                </div>
-                                <div class="progress-track">
-                                    <div class="progress-fill" style="width: {{ $pct }}%;"></div>
-                                </div>
-                            </div>
-                        </div>
-                    @empty
-                        <p class="panel-desc">Belum ada data item mikroorganisme.</p>
-                    @endforelse
+                    <div class="stat-label">Akun Pengguna</div>
+                    <div class="stat-value">{{ $users->count() }}</div>
+                    <div class="stat-sub">Pengguna terdaftar</div>
                 </div>
-
                 <div class="panel-card">
-                    <h2 class="panel-title">Aktivitas terbaru</h2>
-                    <p class="panel-desc">Pemindaian target AR terakhir dari aplikasi</p>
-
-                    @forelse ($recentActivities as $act)
-                        <div class="activity-item">
-                            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
-                                <div class="avatar-circle">
-                                    {{ strtoupper(substr($act->user->name ?? 'US', 0, 2)) }}
-                                </div>
-                                <div style="min-width:0;">
-                                    <div style="font-weight:600; color:var(--text-main); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
-                                        {{ $act->user->name ?? 'Pengguna' }} memindai {{ $act->microorganism->name ?? '-' }}
-                                    </div>
-                                    <div style="color:var(--text-muted); font-size:11px;">
-                                        {{ $act->microorganism->collection3D->title ?? 'Koleksi 3D' }}
-                                    </div>
-                                </div>
-                            </div>
-                            <div style="text-align:right; flex-shrink:0;">
-                                <span class="pill-badge">{{ $act->microorganism->marker_key ?? 'AR' }}</span>
-                                <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">
-                                    {{ optional($act->last_scanned_at)->diffForHumans() ?? 'baru saja' }}
-                                </div>
-                            </div>
-                        </div>
-                    @empty
-                        <p class="panel-desc">Belum ada aktivitas pemindaian dari Unity.</p>
-                    @endforelse
-                </div>
-            </div>
-        </section>
-
-        {{-- Section 2: Mikroorganisme & Upload Foto 3D --}}
-        <section id="sec-mikroorganisme" class="tab-section">
-            <div class="top-bar">
-                <div>
-                    <h1 class="page-title">Mikroorganisme &amp; Foto 3D</h1>
-                    <p class="page-date">Tambah item, cocokkan marker target, dan unggah foto 3D</p>
+                    <div class="stat-label">Koleksi Selesai</div>
+                    <div class="stat-value">{{ $completedScans ?? 0 }}</div>
+                    <div class="stat-sub">Dari {{ $totalScans ?? 0 }} total scan</div>
                 </div>
             </div>
 
             <div class="panel-card">
-                <h2 class="panel-title">Tambah Mikroorganisme &amp; Upload Foto 3D</h2>
-                <p class="panel-desc">Isi marker key sesuai nama target AR serta unggah gambar/render 3D.</p>
-
-                <form action="{{ route('admin.microorganisms.store') }}" method="POST" enctype="multipart/form-data">
-                    @csrf
-                    <div class="form-row-3">
-                        <div class="form-group">
-                            <label class="form-label">Collection 3D</label>
-                            <select name="collection_3d_id" class="form-select" required>
-                                <option value="">-- Pilih Collection 3D --</option>
-                                @foreach ($collections as $col)
-                                    <option value="{{ $col->id }}">{{ $col->title }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Marker Key (Target Name)</label>
-                            <input type="text" name="marker_key" class="form-control" placeholder="Contoh: Staphylococcus" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Kategori</label>
-                            <input type="text" name="category" class="form-control" placeholder="Bakteri / Virus / Jamur" required>
-                        </div>
-                    </div>
-
-                    <div class="form-row-3">
-                        <div class="form-group">
-                            <label class="form-label">Nama Mikroorganisme</label>
-                            <input type="text" name="name" class="form-control" placeholder="Staphylococcus aureus" required>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Kode Item (Opsional)</label>
-                            <input type="text" name="code" class="form-control" placeholder="MW-01">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">EXP Reward</label>
-                            <input type="number" name="exp_reward" class="form-control" value="25" min="0">
-                        </div>
-                    </div>
-
-                    <div class="form-row-2">
-                        <div class="form-group">
-                            <label class="form-label">Ringkasan</label>
-                            <textarea name="summary" rows="2" class="form-textarea" placeholder="Deskripsi singkat mikroorganisme..."></textarea>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Upload Foto 3D (JPG, PNG, WEBP — maks 5MB)</label>
-                            <input type="file" name="photo_3d" class="form-control" accept=".jpg,.jpeg,.png,.webp">
-                        </div>
-                    </div>
-
-                    <div class="form-row-3">
-                        <div class="form-group">
-                            <label class="form-label">Klasifikasi</label>
-                            <input type="text" name="classification" class="form-control" placeholder="Klasifikasi...">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Morfologi</label>
-                            <input type="text" name="morphology" class="form-control" placeholder="Morfologi...">
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Peran / Dampak</label>
-                            <input type="text" name="role_or_impact" class="form-control" placeholder="Peran atau dampak...">
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn-solid-blue">Simpan Item Mikroorganisme</button>
-                </form>
-            </div>
-
-            <div class="panel-card">
-                <h2 class="panel-title">Katalog Mikroorganisme ({{ $microorganisms->count() }})</h2>
-                <p class="panel-desc">Daftar item aktif beserta foto 3D dan marker key</p>
-
-                @if ($microorganisms->isEmpty())
-                    <p class="panel-desc">Belum ada item mikroorganisme.</p>
-                @else
-                    <div class="items-grid">
-                        @foreach ($microorganisms as $item)
-                            <div class="micro-card">
-                                <div>
-                                    <div class="micro-img-box">
-                                        @if ($item->photo_3d_url)
-                                            <img src="{{ $item->photo_3d_url }}" alt="{{ $item->name }}">
+                <h2 class="panel-title">Ringkasan Collection 3D</h2>
+                <p class="panel-desc">Klik gambar collection untuk menampilkan deskripsi mikroorganisme yang terhubung</p>
+                <div style="overflow-x:auto;">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Gambar</th>
+                            <th>Judul Collection</th>
+                            <th>Slug</th>
+                            <th>Jumlah Item</th>
+                            <th>Deskripsi</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @forelse ($collections as $col)
+                            @php
+                                $previewMicro = $col->microorganisms->first();
+                                $previewImg = $previewMicro?->photo_3d_url;
+                                $microPayload = $col->microorganisms->map(function ($m) {
+                                    return [
+                                        'id'             => $m->id,
+                                        'name'           => $m->name,
+                                        'code'           => $m->code,
+                                        'category'       => $m->category,
+                                        'marker_key'     => $m->marker_key,
+                                        'classification' => $m->classification,
+                                        'summary'        => $m->summary,
+                                        'morphology'     => $m->morphology,
+                                        'role_or_impact' => $m->role_or_impact,
+                                        'photo_url'      => $m->photo_3d_url,
+                                    ];
+                                })->values();
+                            @endphp
+                            <tr>
+                                <td>
+                                    <button
+                                        type="button"
+                                        title="Klik untuk melihat deskripsi mikroorganisme"
+                                        onclick='openCollectionMicroModal(@json($col->title), @json($microPayload))'
+                                        style="width:44px; height:44px; border-radius:10px; border:1px solid #cbd5e1; background:#f1f5f9; padding:0; overflow:hidden; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                                        @if ($previewImg)
+                                            <img src="{{ $previewImg }}" alt="{{ $previewMicro->name }}" style="width:100%; height:100%; object-fit:cover;">
                                         @else
-                                            <span>Belum ada foto 3D</span>
+                                            <span style="font-size:10px; font-weight:600; color:#475569; text-align:center; line-height:1.2; padding:2px;">Lihat<br>Info</span>
                                         @endif
-                                    </div>
-                                    <div style="margin-top:8px;">
-                                        <span class="pill-badge">{{ $item->collection3D->title ?? $item->category }}</span>
-                                    </div>
-                                    <div style="font-weight:700; font-size:14px; margin-top:6px;">{{ $item->name }}</div>
-                                    <div style="color:var(--text-muted); font-size:12px; margin-top:3px;">
-                                        {{ $item->summary ?: 'Tidak ada ringkasan.' }}
-                                    </div>
-                                    <div style="color:var(--text-muted); font-size:11px; margin-top:6px;">
-                                        Marker: <strong>{{ $item->marker_key }}</strong> · +{{ $item->exp_reward }} EXP
-                                    </div>
-                                </div>
-                                <form action="{{ route('admin.microorganisms.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus item {{ $item->name }}?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn-danger-soft" style="width:100%;">Hapus Item</button>
-                                </form>
-                            </div>
-                        @endforeach
-                    </div>
-                @endif
+                                    </button>
+                                </td>
+                                <td><strong>{{ $col->title }}</strong></td>
+                                <td><code>{{ $col->slug }}</code></td>
+                                <td><span class="pill-badge">{{ $col->microorganisms_count }} item</span></td>
+                                <td style="color:var(--text-muted);">{{ $col->description ?: '-' }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="5" style="color:var(--text-muted);">Belum ada collection 3D.</td>
+                            </tr>
+                        @endforelse
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </section>
 
-        {{-- Section 3: Collection 3D --}}
+        {{-- Section 2: Collection 3D (CRUD khusus Collection saja, tanpa upload 3D) --}}
         <section id="sec-koleksi" class="tab-section">
             <div class="top-bar">
                 <div>
@@ -1005,15 +398,15 @@
                         @csrf
                         <div class="form-group">
                             <label class="form-label">Judul Collection</label>
-                            <input type="text" name="title" class="form-control" placeholder="Contoh: Bakteriologi" required>
+                            <input type="text" name="title" class="form-control" placeholder="Contoh: Virus" required>
                         </div>
                         <div class="form-group">
                             <label class="form-label">Slug (Opsional)</label>
-                            <input type="text" name="slug" class="form-control" placeholder="bakteriologi">
+                            <input type="text" name="slug" class="form-control" placeholder="virus">
                         </div>
                         <div class="form-group">
                             <label class="form-label">Deskripsi</label>
-                            <textarea name="description" rows="2" class="form-textarea" placeholder="Deskripsi koleksi..."></textarea>
+                            <textarea name="description" rows="3" class="form-textarea" placeholder="Deskripsi koleksi..."></textarea>
                         </div>
                         <button type="submit" class="btn-solid-blue">Simpan Collection</button>
                     </form>
@@ -1021,29 +414,218 @@
 
                 <div class="panel-card">
                     <h2 class="panel-title">Daftar Collection 3D</h2>
-                    <p class="panel-desc">Total {{ $collections->count() }} koleksi tersedia</p>
-                    <table class="data-table">
-                        <thead>
-                        <tr>
-                            <th>Judul</th>
-                            <th>Slug</th>
-                            <th>Jumlah Item</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @forelse ($collections as $col)
+                    <p class="panel-desc">Total {{ $collections->count() }} koleksi tersedia — klik gambar untuk melihat deskripsi mikroorganisme</p>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
                             <tr>
-                                <td><strong>{{ $col->title }}</strong></td>
-                                <td><code>{{ $col->slug }}</code></td>
-                                <td><span class="pill-badge">{{ $col->microorganisms_count }} item</span></td>
+                                <th>Gambar</th>
+                                <th>Judul</th>
+                                <th>Slug</th>
+                                <th>Jumlah Item</th>
+                                <th>Aksi</th>
                             </tr>
-                        @empty
+                            </thead>
+                            <tbody>
+                            @forelse ($collections as $col)
+                                @php
+                                    $previewMicro = $col->microorganisms->first();
+                                    $previewImg = $previewMicro?->photo_3d_url;
+                                    $microPayload = $col->microorganisms->map(function ($m) {
+                                        return [
+                                            'id'             => $m->id,
+                                            'name'           => $m->name,
+                                            'code'           => $m->code,
+                                            'category'       => $m->category,
+                                            'marker_key'     => $m->marker_key,
+                                            'classification' => $m->classification,
+                                            'summary'        => $m->summary,
+                                            'morphology'     => $m->morphology,
+                                            'role_or_impact' => $m->role_or_impact,
+                                            'photo_url'      => $m->photo_3d_url,
+                                        ];
+                                    })->values();
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            title="Klik untuk melihat deskripsi mikroorganisme"
+                                            onclick='openCollectionMicroModal(@json($col->title), @json($microPayload))'
+                                            style="width:46px; height:46px; border-radius:10px; border:1px solid #cbd5e1; background:#f1f5f9; padding:0; overflow:hidden; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                                            @if ($previewImg)
+                                                <img src="{{ $previewImg }}" alt="{{ $previewMicro->name }}" style="width:100%; height:100%; object-fit:cover;">
+                                            @else
+                                                <span style="font-size:10px; font-weight:600; color:#475569; text-align:center; line-height:1.2; padding:2px;">Lihat<br>Info</span>
+                                            @endif
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <strong>{{ $col->title }}</strong>
+                                        @if ($col->description)
+                                            <div style="font-size:11px; color:#64748b; margin-top:2px;">{{ \Illuminate\Support\Str::limit($col->description, 60) }}</div>
+                                        @endif
+                                    </td>
+                                    <td><code>{{ $col->slug }}</code></td>
+                                    <td><span class="pill-badge">{{ $col->microorganisms_count }} item</span></td>
+                                    <td>
+                                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                            <button
+                                                type="button"
+                                                class="btn-outline-blue"
+                                                style="padding:5px 10px; font-size:11px;"
+                                                onclick='openEditCollectionModal(@json($col->id), @json($col->title), @json($col->slug), @json($col->description ?? ""))'>
+                                                Edit
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn-danger-soft"
+                                                style="padding:5px 10px; font-size:11px;"
+                                                onclick='openDeleteModal(@json(route("admin.collections.destroy", $col)), "Yakin ingin menghapus collection <strong>" + @json($col->title) + "</strong>?")'>
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="5" style="color:var(--text-muted);">Belum ada collection 3D.</td>
+                                </tr>
+                            @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {{-- Section 3: Item Mikroorganisme (Input & Edit Gambar, Nama, dan Deskripsi dari Web) --}}
+        <section id="sec-mikro" class="tab-section">
+            <div class="top-bar">
+                <div>
+                    <h1 class="page-title">Item Mikroorganisme</h1>
+                    <p class="page-date">Kelola gambar, nama, dan deskripsi mikroorganisme untuk halaman Collection & pop-up</p>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="panel-card">
+                    <h2 class="panel-title">Tambah Item Mikroorganisme</h2>
+                    <p class="panel-desc">Data yang diinput di sini tampil di daftar collection dan pop-up saat diklik</p>
+                    <form action="{{ route('admin.microorganisms.store') }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        <div class="form-group">
+                            <label class="form-label">Collection</label>
+                            <select name="collection_3d_id" class="form-select" required>
+                                <option value="">-- Pilih Collection --</option>
+                                @foreach ($collections as $col)
+                                    <option value="{{ $col->id }}">{{ $col->title }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nama Mikroorganisme</label>
+                            <input type="text" name="name" class="form-control" placeholder="Contoh: Adenovirus" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Marker Key (Unik untuk AR)</label>
+                            <input type="text" name="marker_key" class="form-control" placeholder="Contoh: adenovirus" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Gambar Mikroorganisme</label>
+                            <input type="file" name="photo_3d" class="form-control" accept=".png,.jpg,.jpeg,.webp">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Deskripsi / Ringkasan</label>
+                            <textarea name="summary" rows="3" class="form-textarea" placeholder="Tulis deskripsi mikroorganisme..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Morfologi (Opsional)</label>
+                            <textarea name="morphology" rows="2" class="form-textarea" placeholder="Bentuk atau struktur mikroorganisme..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Peran / Dampak (Opsional)</label>
+                            <textarea name="role_or_impact" rows="2" class="form-textarea" placeholder="Peran atau dampak biologis..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-solid-blue">Simpan Item</button>
+                    </form>
+                </div>
+
+                <div class="panel-card">
+                    <h2 class="panel-title">Daftar Mikroorganisme</h2>
+                    <p class="panel-desc">Total {{ $microorganisms->count() }} item terdaftar</p>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
                             <tr>
-                                <td colspan="3" style="color:var(--text-muted);">Belum ada collection 3D.</td>
+                                <th>Gambar</th>
+                                <th>Nama & Deskripsi</th>
+                                <th>Collection</th>
+                                <th>Aksi</th>
                             </tr>
-                        @endforelse
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                            @forelse ($microorganisms as $micro)
+                                @php
+                                    $singlePayload = [[
+                                        'id'             => $micro->id,
+                                        'name'           => $micro->name,
+                                        'code'           => $micro->code,
+                                        'category'       => $micro->category,
+                                        'marker_key'     => $micro->marker_key,
+                                        'classification' => $micro->classification,
+                                        'summary'        => $micro->summary,
+                                        'morphology'     => $micro->morphology,
+                                        'role_or_impact' => $micro->role_or_impact,
+                                        'photo_url'      => $micro->photo_3d_url,
+                                    ]];
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            title="Klik untuk melihat deskripsi lengkap"
+                                            onclick='openCollectionMicroModal(@json($micro->collection3D->title ?? "Mikroorganisme"), @json($singlePayload))'
+                                            style="width:44px; height:44px; border-radius:10px; border:1px solid #cbd5e1; background:#f1f5f9; padding:0; overflow:hidden; cursor:pointer; display:flex; align-items:center; justify-content:center;">
+                                            @if ($micro->photo_3d_url)
+                                                <img src="{{ $micro->photo_3d_url }}" alt="{{ $micro->name }}" style="width:100%; height:100%; object-fit:cover;">
+                                            @else
+                                                <span style="font-size:10px; font-weight:600; color:#475569;">Info</span>
+                                            @endif
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <strong>{{ $micro->name }}</strong>
+                                        <div style="font-size:11px; color:#64748b; margin-top:2px;">{{ \Illuminate\Support\Str::limit($micro->summary ?? 'Belum ada deskripsi', 70) }}</div>
+                                    </td>
+                                    <td><span class="pill-badge">{{ $micro->collection3D->title ?? '-' }}</span></td>
+                                    <td>
+                                        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                            <button
+                                                type="button"
+                                                class="btn-outline-blue"
+                                                style="padding:5px 10px; font-size:11px;"
+                                                onclick='openEditMicroModal(@json($micro->id), @json($micro->collection_3d_id), @json($micro->name), @json($micro->marker_key), @json($micro->summary ?? ""), @json($micro->morphology ?? ""), @json($micro->role_or_impact ?? ""))'>
+                                                Edit
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="btn-danger-soft"
+                                                style="padding:5px 10px; font-size:11px;"
+                                                onclick='openDeleteModal(@json(route("admin.microorganisms.destroy", $micro)), "Yakin ingin menghapus item <strong>" + @json($micro->name) + "</strong>?")'>
+                                                Hapus
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" style="color:var(--text-muted);">Belum ada item mikroorganisme.</td>
+                                </tr>
+                            @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1053,18 +635,18 @@
             <div class="top-bar">
                 <div>
                     <h1 class="page-title">Akun Pengguna</h1>
-                    <p class="page-date">Tambah atau hapus akun pengguna aplikasi MicroWorld</p>
+                    <p class="page-date">Kelola akun pengguna aplikasi MicroWorld AR-Book</p>
                 </div>
             </div>
 
             <div class="grid-2">
                 <div class="panel-card">
-                    <h2 class="panel-title">Tambah Akun</h2>
-                    <p class="panel-desc">Buat akun baru untuk akses aplikasi</p>
+                    <h2 class="panel-title">Tambah Akun Pengguna</h2>
+                    <p class="panel-desc">Daftarkan akun pengguna baru untuk riwayat pemindaian AR</p>
                     <form action="{{ route('admin.users.store') }}" method="POST">
                         @csrf
                         <div class="form-group">
-                            <label class="form-label">Nama</label>
+                            <label class="form-label">Nama Lengkap</label>
                             <input type="text" name="name" class="form-control" placeholder="Nama pengguna" required>
                         </div>
                         <div class="form-group">
@@ -1073,132 +655,291 @@
                         </div>
                         <div class="form-group">
                             <label class="form-label">Password</label>
-                            <input type="password" name="password" class="form-control" required>
+                            <input type="password" name="password" class="form-control" placeholder="Minimal 6 karakter" required>
                         </div>
-                        <button type="submit" class="btn-solid-blue">Tambah Akun</button>
+                        <button type="submit" class="btn-solid-blue">Simpan Pengguna</button>
                     </form>
                 </div>
 
                 <div class="panel-card">
-                    <h2 class="panel-title">Daftar Akun ({{ $users->count() }})</h2>
-                    <p class="panel-desc">Kelola akun terdaftar dan jumlah item yang sudah dipindai</p>
-                    <table class="data-table">
-                        <thead>
-                        <tr>
-                            <th>Pengguna</th>
-                            <th>Koleksi</th>
-                            <th>Aksi</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        @forelse ($users as $u)
+                    <h2 class="panel-title">Daftar Akun Pengguna</h2>
+                    <p class="panel-desc">Total {{ $users->count() }} akun terdaftar</p>
+                    <div style="overflow-x:auto;">
+                        <table class="data-table">
+                            <thead>
                             <tr>
-                                <td>
-                                    <strong>{{ $u->name }}</strong>
-                                    <div style="font-size:11px; color:var(--text-muted);">{{ $u->email }}</div>
-                                </td>
-                                <td><span class="pill-badge">{{ $u->user_collections_count }}</span></td>
-                                <td>
-                                    <form action="{{ route('admin.users.destroy', $u) }}" method="POST" onsubmit="return confirm('Hapus akun {{ $u->name }}?')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-danger-soft">Hapus</button>
-                                    </form>
-                                </td>
+                                <th>Nama</th>
+                                <th>Email</th>
+                                <th>Koleksi</th>
+                                <th>Aksi</th>
                             </tr>
-                        @empty
-                            <tr>
-                                <td colspan="3" style="color:var(--text-muted);">Belum ada akun pengguna.</td>
-                            </tr>
-                        @endforelse
-                        </tbody>
-                    </table>
+                            </thead>
+                            <tbody>
+                            @forelse ($users as $usr)
+                                <tr>
+                                    <td><strong>{{ $usr->name }}</strong></td>
+                                    <td>{{ $usr->email }}</td>
+                                    <td><span class="pill-badge">{{ $usr->user_collections_count ?? 0 }} scan</span></td>
+                                    <td>
+                                        <button
+                                            type="button"
+                                            class="btn-danger-soft"
+                                            style="padding:5px 10px; font-size:11px;"
+                                            onclick='openDeleteModal(@json(route("admin.users.destroy", $usr)), "Yakin ingin menghapus akun pengguna <strong>" + @json($usr->name) + "</strong>?")'>
+                                            Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" style="color:var(--text-muted);">Belum ada akun pengguna.</td>
+                                </tr>
+                            @endforelse
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </section>
     </main>
 </div>
 
-<script>
-    function switchTab(targetId) {
-        document.querySelectorAll('.nav-btn').forEach((btn) => {
-            btn.classList.toggle('active', btn.dataset.target === targetId);
-        });
-        document.querySelectorAll('.tab-section').forEach((sec) => {
-            sec.classList.toggle('active', sec.id === targetId);
-        });
-    }
+{{-- Modal Deskripsi Mikroorganisme --}}
+<div id="microDetailModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; max-width:560px; width:100%; padding:22px; box-shadow:0 20px 40px rgba(15,23,42,0.18);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:14px;">
+            <div>
+                <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:#2563eb; letter-spacing:0.04em;">Deskripsi Mikroorganisme</div>
+                <h3 id="microModalCollectionTitle" style="margin:2px 0 0; font-size:18px; font-weight:700; color:#0f172a;"></h3>
+            </div>
+            <button type="button" onclick="closeMicroDetailModal()" style="border:1px solid #e2e8f0; background:#f8fafc; color:#334155; border-radius:8px; padding:5px 10px; font-size:12px; font-weight:600; cursor:pointer;">Tutup</button>
+        </div>
 
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.target));
+        <div id="microSelectorWrap" style="display:none; margin-bottom:14px;">
+            <label for="microSelector" style="display:block; font-size:12px; font-weight:600; color:#334155; margin-bottom:5px;">Pilih Mikroorganisme dalam Collection</label>
+            <select id="microSelector" onchange="renderSelectedMicro()" style="width:100%; border:1px solid #cbd5e1; border-radius:8px; padding:8px 10px; font-size:13px;"></select>
+        </div>
+
+        <div id="microDetailBody" style="font-size:13px; color:#334155; line-height:1.6;"></div>
+    </div>
+</div>
+
+{{-- Modal Edit Collection 3D --}}
+<div id="editCollectionModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; max-width:440px; width:100%; padding:22px;">
+        <h3 style="margin:0 0 12px; font-size:16px; font-weight:700; color:#0f172a;">Edit Collection 3D</h3>
+        <form id="editCollectionForm" method="POST">
+            @csrf
+            @method('PUT')
+            <div class="form-group">
+                <label class="form-label">Judul Collection</label>
+                <input type="text" id="editColTitle" name="title" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Slug</label>
+                <input type="text" id="editColSlug" name="slug" class="form-control">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Deskripsi</label>
+                <textarea id="editColDesc" name="description" rows="3" class="form-textarea"></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+                <button type="button" class="btn-outline-blue" onclick="closeEditCollectionModal()">Batal</button>
+                <button type="submit" class="btn-solid-blue">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Modal Edit Mikroorganisme --}}
+<div id="editMicroModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; max-width:480px; width:100%; padding:22px; max-height:90vh; overflow-y:auto;">
+        <h3 style="margin:0 0 12px; font-size:16px; font-weight:700; color:#0f172a;">Edit Item Mikroorganisme</h3>
+        <form id="editMicroForm" method="POST" enctype="multipart/form-data">
+            @csrf
+            @method('PUT')
+            <div class="form-group">
+                <label class="form-label">Collection</label>
+                <select id="editMicroColId" name="collection_3d_id" class="form-select" required>
+                    @foreach ($collections as $col)
+                        <option value="{{ $col->id }}">{{ $col->title }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nama Mikroorganisme</label>
+                <input type="text" id="editMicroName" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Marker Key</label>
+                <input type="text" id="editMicroMarker" name="marker_key" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Ganti Gambar (Opsional)</label>
+                <input type="file" name="photo_3d" class="form-control" accept=".png,.jpg,.jpeg,.webp">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Deskripsi / Ringkasan</label>
+                <textarea id="editMicroSummary" name="summary" rows="3" class="form-textarea"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Morfologi</label>
+                <textarea id="editMicroMorphology" name="morphology" rows="2" class="form-textarea"></textarea>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Peran / Dampak</label>
+                <textarea id="editMicroRole" name="role_or_impact" rows="2" class="form-textarea"></textarea>
+            </div>
+            <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+                <button type="button" class="btn-outline-blue" onclick="closeEditMicroModal()">Batal</button>
+                <button type="submit" class="btn-solid-blue">Simpan Perubahan</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{{-- Modal Konfirmasi Hapus --}}
+<div id="deleteConfirmModal" style="display:none; position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:999; align-items:center; justify-content:center; padding:16px;">
+    <div style="background:#ffffff; border:1px solid #e2e8f0; border-radius:16px; max-width:400px; width:100%; padding:22px;">
+        <h3 style="margin:0 0 8px; font-size:16px; font-weight:700; color:#0f172a;">Konfirmasi Hapus</h3>
+        <p id="deleteConfirmText" style="margin:0 0 18px; font-size:13px; color:#64748b;"></p>
+        <form id="deleteConfirmForm" method="POST" style="display:flex; justify-content:flex-end; gap:8px;">
+            @csrf
+            @method('DELETE')
+            <button type="button" class="btn-outline-blue" onclick="closeDeleteModal()">Batal</button>
+            <button type="submit" class="btn-danger-soft">Ya, Hapus</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('.nav-item[data-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetTab = btn.getAttribute('data-tab');
+
+            document.querySelectorAll('.nav-item[data-tab]').forEach((el) => el.classList.remove('active'));
+            btn.classList.add('active');
+
+            document.querySelectorAll('.tab-section').forEach((sec) => sec.classList.remove('active'));
+            const activeSection = document.getElementById(`sec-${targetTab}`);
+            if (activeSection) {
+                activeSection.classList.add('active');
+            }
+        });
     });
 
-    const actCtx = document.getElementById('activityChart');
-    if (actCtx) {
-        new Chart(actCtx, {
-            type: 'line',
-            data: {
-                labels: @json($labels30d),
-                datasets: [
-                    {
-                        label: 'Scan mikroorganisme',
-                        data: @json($scanSeries30d),
-                        borderColor: '#2563eb',
-                        backgroundColor: 'rgba(37, 99, 235, 0.12)',
-                        fill: true,
-                        tension: 0.35,
-                        pointRadius: 2
-                    },
-                    {
-                        label: 'Akun baru',
-                        data: @json($userSeries30d),
-                        borderColor: '#94a3b8',
-                        borderDash: [4, 4],
-                        fill: false,
-                        tension: 0.35,
-                        pointRadius: 0
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'top', align: 'end' }
-                },
-                scales: {
-                    y: { beginAtZero: true, ticks: { precision: 0 } },
-                    x: { grid: { display: false } }
-                }
-            }
-        });
+    let currentMicroList = [];
+
+    function openCollectionMicroModal(collectionTitle, microList) {
+        currentMicroList = Array.isArray(microList) ? microList : [];
+        document.getElementById('microModalCollectionTitle').textContent = collectionTitle;
+
+        const selectorWrap = document.getElementById('microSelectorWrap');
+        const selector = document.getElementById('microSelector');
+
+        if (currentMicroList.length > 1) {
+            selector.innerHTML = '';
+            currentMicroList.forEach((item, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = `${item.name}${item.category ? ' (' + item.category + ')' : ''}`;
+                selector.appendChild(opt);
+            });
+            selector.value = '0';
+            selectorWrap.style.display = 'block';
+        } else {
+            selectorWrap.style.display = 'none';
+        }
+
+        renderSelectedMicro();
+        document.getElementById('microDetailModal').style.display = 'flex';
     }
 
-    const compCtx = document.getElementById('completionChart');
-    if (compCtx) {
-        new Chart(compCtx, {
-            type: 'doughnut',
-            data: {
-                labels: ['Belum mulai', '1–25%', '26–50%', '51–99%', 'Lengkap'],
-                datasets: [{
-                    data: [
-                        {{ $completionBuckets['belum_mulai'] }},
-                        {{ $completionBuckets['low_1_25'] }},
-                        {{ $completionBuckets['mid_26_50'] }},
-                        {{ $completionBuckets['high_51_99'] }},
-                        {{ $completionBuckets['lengkap'] }}
-                    ],
-                    backgroundColor: ['#cbd5e1', '#93c5fd', '#60a5fa', '#3b82f6', '#1d4ed8'],
-                    borderWidth: 0
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                cutout: '68%',
-                plugins: { legend: { display: false } }
-            }
-        });
+    function renderSelectedMicro() {
+        const body = document.getElementById('microDetailBody');
+        const selector = document.getElementById('microSelector');
+        const idx = selector && selector.value !== '' ? parseInt(selector.value, 10) : 0;
+        const micro = currentMicroList[idx];
+
+        if (!micro) {
+            body.innerHTML = `<div style="padding:14px; background:#f8fafc; border:1px dashed #cbd5e1; border-radius:10px; color:#64748b;">Belum ada data mikroorganisme yang terhubung pada collection ini.</div>`;
+            return;
+        }
+
+        const imgHtml = micro.photo_url
+            ? `<img src="${micro.photo_url}" alt="${micro.name}" style="width:96px; height:96px; object-fit:cover; border-radius:12px; border:1px solid #e2e8f0; flex-shrink:0;">`
+            : `<div style="width:96px; height:96px; border-radius:12px; background:#eff6ff; color:#1d4ed8; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; flex-shrink:0;">AR Item</div>`;
+
+        body.innerHTML = `
+            <div style="display:flex; gap:14px; align-items:flex-start; margin-bottom:14px;">
+                ${imgHtml}
+                <div>
+                    <h4 style="margin:0 0 4px; font-size:16px; font-weight:700; color:#0f172a;">${micro.name}</h4>
+                    <div style="font-size:12px; color:#64748b;">
+                        ${micro.category ? `<span>Kategori: <strong>${micro.category}</strong></span>` : ''}
+                        ${micro.marker_key ? ` • <span>Marker: <code>${micro.marker_key}</code></span>` : ''}
+                    </div>
+                </div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; margin-bottom:10px;">
+                <div style="font-size:11px; font-weight:700; color:#0f172a; text-transform:uppercase; margin-bottom:4px;">Deskripsi / Ringkasan</div>
+                <div>${micro.summary || 'Belum ada deskripsi ringkas.'}</div>
+            </div>
+
+            ${micro.morphology ? `
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px; margin-bottom:10px;">
+                <div style="font-size:11px; font-weight:700; color:#0f172a; text-transform:uppercase; margin-bottom:4px;">Morfologi</div>
+                <div>${micro.morphology}</div>
+            </div>` : ''}
+
+            ${micro.role_or_impact ? `
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:12px; padding:12px 14px;">
+                <div style="font-size:11px; font-weight:700; color:#0f172a; text-transform:uppercase; margin-bottom:4px;">Peran / Dampak</div>
+                <div>${micro.role_or_impact}</div>
+            </div>` : ''}
+        `;
+    }
+
+    function closeMicroDetailModal() {
+        document.getElementById('microDetailModal').style.display = 'none';
+    }
+
+    function openEditCollectionModal(id, title, slug, description) {
+        document.getElementById('editCollectionForm').action = `/admin/collections/${id}`;
+        document.getElementById('editColTitle').value = title || '';
+        document.getElementById('editColSlug').value = slug || '';
+        document.getElementById('editColDesc').value = description || '';
+        document.getElementById('editCollectionModal').style.display = 'flex';
+    }
+
+    function closeEditCollectionModal() {
+        document.getElementById('editCollectionModal').style.display = 'none';
+    }
+
+    function openEditMicroModal(id, colId, name, markerKey, summary, morphology, roleOrImpact) {
+        document.getElementById('editMicroForm').action = `/admin/microorganisms/${id}`;
+        document.getElementById('editMicroColId').value = colId || '';
+        document.getElementById('editMicroName').value = name || '';
+        document.getElementById('editMicroMarker').value = markerKey || '';
+        document.getElementById('editMicroSummary').value = summary || '';
+        document.getElementById('editMicroMorphology').value = morphology || '';
+        document.getElementById('editMicroRole').value = roleOrImpact || '';
+        document.getElementById('editMicroModal').style.display = 'flex';
+    }
+
+    function closeEditMicroModal() {
+        document.getElementById('editMicroModal').style.display = 'none';
+    }
+
+    function openDeleteModal(actionUrl, messageHtml) {
+        document.getElementById('deleteConfirmForm').action = actionUrl;
+        document.getElementById('deleteConfirmText').innerHTML = messageHtml;
+        document.getElementById('deleteConfirmModal').style.display = 'flex';
+    }
+
+    function closeDeleteModal() {
+        document.getElementById('deleteConfirmModal').style.display = 'none';
     }
 </script>
 </body>

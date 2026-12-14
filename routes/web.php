@@ -1,19 +1,21 @@
 <?php
 
+use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\Api\MicroWorldApiController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [AdminController::class, 'index'])->name('admin.dashboard');
+Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
+Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.submit');
+Route::post('/admin/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
 
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::post('/users', [AdminController::class, 'storeUser'])->name('users.store');
-    Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('users.destroy');
+Route::middleware('admin.auth')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('admin.dashboard');
 
-    Route::post('/collections', [AdminController::class, 'storeCollection'])->name('collections.store');
-
-    Route::post('/microorganisms', [AdminController::class, 'storeMicroorganism'])->name('microorganisms.store');
-    Route::delete('/microorganisms/{microorganism}', [AdminController::class, 'destroyMicroorganism'])->name('microorganisms.destroy');
+    // CRUD khusus Collection 3D
+    Route::post('/admin/collections', [AdminController::class, 'storeCollection'])->name('admin.collections.store');
+    Route::put('/admin/collections/{collection}', [AdminController::class, 'updateCollection'])->name('admin.collections.update');
+    Route::delete('/admin/collections/{collection}', [AdminController::class, 'destroyCollection'])->name('admin.collections.destroy');
 });
 
 Route::prefix('api/v1')->group(function () {
@@ -21,3 +23,9 @@ Route::prefix('api/v1')->group(function () {
     Route::get('/microorganisms', [MicroWorldApiController::class, 'microorganisms']);
     Route::post('/scans', [MicroWorldApiController::class, 'recordScan']);
 });
+
+Route::post('/admin/users', [AdminController::class, 'storeUser'])->name('admin.users.store');
+Route::delete('/admin/users/{user}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
+Route::post('/admin/microorganisms', [AdminController::class, 'storeMicroorganism'])->name('admin.microorganisms.store');
+Route::put('/admin/microorganisms/{microorganism}', [AdminController::class, 'updateMicroorganism'])->name('admin.microorganisms.update');
+Route::delete('/admin/microorganisms/{microorganism}', [AdminController::class, 'destroyMicroorganism'])->name('admin.microorganisms.destroy');

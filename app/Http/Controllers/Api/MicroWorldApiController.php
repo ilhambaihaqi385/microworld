@@ -13,29 +13,71 @@ class MicroWorldApiController extends Controller
 {
     public function collections()
     {
-        $collections = Collection3D::withCount('microorganisms')->get();
-
         return response()->json([
             'status' => 'ok',
-            'data'   => $collections,
+            'data'   => Collection3D::withCount('microorganisms')->orderBy('title')->get(),
         ]);
     }
 
     public function microorganisms(Request $request)
     {
-        $query = Microorganism::with('collection3D');
+        $query = Microorganism::with('collection3D')->orderBy('id');
 
         if ($request->filled('collection_id')) {
             $query->where('collection_3d_id', $request->integer('collection_id'));
         }
 
-        if ($request->filled('marker_key')) {
-            $query->where('marker_key', $request->string('marker_key'));
+        if ($request->filled('collection')) {
+            $colName = trim((string) $request->query('collection'));
+            $query->whereHas('collection3D', function ($q) use ($colName) {
+                $q->where('title', 'like', $colName)
+                  ->orWhere('slug', 'like', $colName);
+            });
         }
+
+        if ($request->filled('marker_key')) {
+            $query->where('marker_key', (string) $request->query('marker_key'));
+        }
+
+        $unlockedIds = [];
+        $scanMap = [];
+
+        if ($request->filled('user_id')) {
+            $records = UserCollection::where('user_id', $request->integer('user_id'))->get();
+            foreach ($records as $rec) {
+                if ($rec->is_completed || $rec->scan_count > 0) {
+                    $unlockedIds[] = $rec->microorganism_id;
+                }
+                $scanMap[$rec->microorganism_id] = [
+                    'scan_count'      => $rec->scan_count,
+                    'last_scanned_at' => $rec->last_scanned_at,
+                ];
+            }
+        }
+
+        $items = $query->get()->map(function ($m) use ($unlockedIds, $scanMap) {
+            $isUnlocked = in_array($m->id, $unlockedIds, true);
+
+            return [
+                'id'             => $m->id,
+                'collection_id'  => $m->collection_3d_id,
+                'collection'     => $m->collection3D?->title,
+                'name'           => $m->name,
+                'short_desc'     => $m->summary ?? 'Desc',
+                'full_desc'      => $m->summary ?? '',
+                'morphology'     => $m->morphology,
+                'classification' => $m->classification,
+                'role_or_impact' => $m->role_or_impact,
+                'marker_key'     => $m->marker_key,
+                'image_url'      => $m->photo_3d_url,
+                'is_unlocked'    => $isUnlocked,
+                'scan_count'     => $scanMap[$m->id]['scan_count'] ?? 0,
+            ];
+        });
 
         return response()->json([
             'status' => 'ok',
-            'data'   => $query->get(),
+            'data'   => $items,
         ]);
     }
 
@@ -47,11 +89,11 @@ class MicroWorldApiController extends Controller
         ]);
 
         $user = User::findOrFail($data['user_id']);
-        $microorganism = Microorganism::where('marker_key', $data['marker_key'])->firstOrFail();
+        $micro = Microorganism::where('marker_key', $data['marker_key'])->firstOrFail();
         $now = now();
 
         $record = UserCollection::where('user_id', $user->id)
-            ->where('microorganism_id', $microorganism->id)
+            ->where('microorganism_id', $micro->id)
             ->first();
 
         if ($record) {
@@ -63,7 +105,7 @@ class MicroWorldApiController extends Controller
         } else {
             $record = UserCollection::create([
                 'user_id'          => $user->id,
-                'microorganism_id' => $microorganism->id,
+                'microorganism_id' => $micro->id,
                 'is_completed'     => true,
                 'scan_count'       => 1,
                 'first_scanned_at' => $now,
