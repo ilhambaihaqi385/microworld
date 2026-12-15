@@ -8,9 +8,46 @@ use App\Models\Microorganism;
 use App\Models\User;
 use App\Models\UserCollection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class MicroWorldApiController extends Controller
 {
+    public function login(Request $request)
+    {
+        $credentials = $request->validate([
+            'email'    => ['required', 'string'],
+            'password' => ['required', 'string'],
+        ]);
+
+        $loginValue = trim($credentials['email']);
+        $password   = (string) $credentials['password'];
+
+        $user = User::where('email', $loginValue)
+            ->orWhere('name', $loginValue)
+            ->first();
+
+        if (! $user || ! Hash::check($password, $user->password)) {
+            return response()->json([
+                'success' => false,
+                'status'  => 'error',
+                'message' => 'Email atau password salah.',
+            ], 401);
+        }
+
+        return response()->json([
+            'success' => true,
+            'status'  => 'ok',
+            'message' => 'Login berhasil.',
+            'data'    => [
+                'user' => [
+                    'id'    => $user->id,
+                    'name'  => $user->name,
+                    'email' => $user->email,
+                ],
+            ],
+        ], 200);
+    }
+
     public function collections()
     {
         return response()->json([
