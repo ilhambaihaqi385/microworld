@@ -30,3 +30,7 @@ Route::prefix('api/v1')->group(function () {
     Route::get('/microorganisms', [MicroWorldApiController::class, 'microorganisms']);
     Route::post('/scans', [MicroWorldApiController::class, 'recordScan']);
 });
+use App\Http\Controllers\AppPortalController;
+
+Route::get('/aplikasi-microworld', [AppPortalController::class, 'showUserPage'])->name('aplikasi-microworld.index');
+Route::get('/aplikasi-microworld/download/{filename}', [AppPortalController::class, 'downloadFile'])->name('aplikasi-microworld.download');
