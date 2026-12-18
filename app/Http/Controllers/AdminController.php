@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 namespace App\Http\Controllers;
 
@@ -14,10 +14,13 @@ class AdminController extends Controller
 {
     public function index()
     {
-        $setting = WebSetting::first();$galleryCount = GalleryItem::count();
-        $userCount = User::count();$galleries = GalleryItem::orderBy('sort_order')->orderByDesc('id')->get();
+        $setting = WebSetting::first();
+        $galleryCount = GalleryItem::count();
+        $userCount = User::count();
+        $galleries = GalleryItem::orderBy('sort_order')->orderByDesc('id')->get();
+        $users = User::orderByDesc('id')->get();
 
-        return view('admin.dashboard', compact('setting', 'galleryCount', 'userCount', 'galleries'));
+        return view('admin.dashboard', compact('setting', 'galleryCount', 'userCount', 'galleries', 'users'));
     }
 
     public function gallery()
@@ -28,7 +31,7 @@ class AdminController extends Controller
 
     public function storeGallery(Request $request)
     {
-        $data =$request->validate([
+        $data = $request->validate([
             'title' => 'required|string|max:150',
             'category' => 'nullable|string|max:100',
             'description' => 'nullable|string',
@@ -38,10 +41,10 @@ class AdminController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $data['image_path'] =$request->file('image')->store('gallery', 'public');
+            $data['image_path'] = $request->file('image')->store('gallery', 'public');
         }
         if ($request->hasFile('model_3d')) {
-            $data['model_3d_path'] =$request->file('model_3d')->store('gallery/models', 'public');
+            $data['model_3d_path'] = $request->file('model_3d')->store('gallery/models', 'public');
         }
 
         GalleryItem::create($data);
@@ -49,9 +52,9 @@ class AdminController extends Controller
         return back()->with('status', 'Item galeri ditambahkan.');
     }
 
-    public function updateGallery(Request $request, GalleryItem$gallery)
+    public function updateGallery(Request $request, GalleryItem $gallery)
     {
-        $data =$request->validate([
+        $data = $request->validate([
             'title' => 'required|string|max:150',
             'category' => 'nullable|string|max:100',
             'description' => 'nullable|string',
@@ -64,13 +67,13 @@ class AdminController extends Controller
             if ($gallery->image_path) {
                 Storage::disk('public')->delete($gallery->image_path);
             }
-            $data['image_path'] =$request->file('image')->store('gallery', 'public');
+            $data['image_path'] = $request->file('image')->store('gallery', 'public');
         }
         if ($request->hasFile('model_3d')) {
             if ($gallery->model_3d_path) {
                 Storage::disk('public')->delete($gallery->model_3d_path);
             }
-            $data['model_3d_path'] =$request->file('model_3d')->store('gallery/models', 'public');
+            $data['model_3d_path'] = $request->file('model_3d')->store('gallery/models', 'public');
         }
 
         $gallery->update($data);
@@ -84,7 +87,9 @@ class AdminController extends Controller
             Storage::disk('public')->delete($gallery->image_path);
         }
         if ($gallery->model_3d_path) {
-            Storage::disk('public')->delete($gallery->model_3d_path); }$gallery->delete();
+            Storage::disk('public')->delete($gallery->model_3d_path);
+        }
+        $gallery->delete();
 
         return back()->with('status', 'Item galeri dihapus.');
     }
@@ -97,7 +102,7 @@ class AdminController extends Controller
 
     public function updateWeb(Request $request)
     {
-        $data =$request->validate([
+        $data = $request->validate([
             'hero_badge' => 'required|string|max:150',
             'hero_title' => 'required|string|max:200',
             'hero_subtitle' => 'nullable|string',
@@ -115,7 +120,7 @@ class AdminController extends Controller
 
     public function storeUser(Request $request)
     {
-        $data =$request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:120',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
@@ -132,7 +137,10 @@ class AdminController extends Controller
 
     public function destroyUser(User $user)
     {
-        if (Auth::id() === $user->id) { return back()->withErrors(['user' => 'Tidak bisa menghapus akun yang sedang login.']); }$user->delete();
+        if (Auth::id() === $user->id) {
+            return back()->withErrors(['user' => 'Tidak bisa menghapus akun yang sedang login.']);
+        }
+        $user->delete();
 
         return back()->with('status', 'Akun pengguna dihapus.');
     }
@@ -140,7 +148,8 @@ class AdminController extends Controller
     public function logout(Request $request)
     {
         Auth::logout();
-        $request->session()->invalidate();$request->session()->regenerateToken();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
 
         return redirect()->route('admin.login');
     }
