@@ -1,218 +1,147 @@
-<?php
+﻿<?php
 
 namespace App\Http\Controllers;
 
-use App\Models\Collection3D;
-use App\Models\Microorganism;
+use App\Models\GalleryItem;
 use App\Models\User;
-use App\Models\UserCollection;
+use App\Models\WebSetting;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class AdminController extends Controller
 {
     public function index()
     {
-        $collections = Collection3D::withCount('microorganisms')
-            ->with(['microorganisms' => function ($query) {
-                $query->orderBy('name');
-            }])
-            ->orderBy('title')
-            ->get();
+        $setting = WebSetting::first();$galleryCount = GalleryItem::count();
+        $userCount = User::count();$galleries = GalleryItem::orderBy('sort_order')->orderByDesc('id')->get();
 
-        $microorganisms = Microorganism::with('collection3D')
-            ->orderBy('name')
-            ->get();
-
-        $users = User::withCount('userCollections')
-            ->orderByDesc('id')
-            ->get();
-
-        $totalScans = UserCollection::sum('scan_count');
-        $completedScans = UserCollection::where('is_completed', true)->count();
-        $recentLogs = UserCollection::with(['user', 'microorganism.collection3D'])
-            ->orderByDesc('last_scanned_at')
-            ->limit(15)
-            ->get();
-
-        return view('admin.dashboard', compact(
-            'collections',
-            'microorganisms',
-            'users',
-            'totalScans',
-            'completedScans',
-            'recentLogs'
-        ));
+        return view('admin.dashboard', compact('setting', 'galleryCount', 'userCount', 'galleries'));
     }
 
-    public function storeCollection(Request $request)
+    public function gallery()
     {
-        $data = $request->validate([
-            'title'       => ['required', 'string', 'max:120'],
-            'slug'        => ['nullable', 'string', 'max:140', 'unique:collections_3d,slug'],
-            'description' => ['nullable', 'string'],
-        ]);
-
-        $slug = $data['slug'] ? Str::slug($data['slug']) : Str::slug($data['title']);
-        if ($slug === '') {
-            $slug = 'collection-' . Str::lower(Str::random(6));
-        }
-        if (Collection3D::where('slug', $slug)->exists()) {
-            $slug .= '-' . Str::lower(Str::random(4));
-        }
-
-        Collection3D::create([
-            'title'       => $data['title'],
-            'slug'        => $slug,
-            'description' => $data['description'] ?? null,
-        ]);
-
-        return back()->with('success', 'Collection 3D berhasil ditambahkan.');
+        $galleries = GalleryItem::orderBy('sort_order')->orderByDesc('id')->get();
+        return view('admin.gallery', compact('galleries'));
     }
 
-    public function updateCollection(Request $request, Collection3D $collection)
+    public function storeGallery(Request $request)
     {
-        $data = $request->validate([
-            'title'       => ['required', 'string', 'max:120'],
-            'slug'        => ['nullable', 'string', 'max:140', 'unique:collections_3d,slug,' . $collection->id],
-            'description' => ['nullable', 'string'],
+        $data =$request->validate([
+            'title' => 'required|string|max:150',
+            'category' => 'nullable|string|max:100',
+            'description' => 'nullable|string',
+            'sort_order' => 'nullable|integer|min:0',
+            'image' => 'nullable|image|max:5120',
+            'model_3d' => 'nullable|file|max:51200',
         ]);
 
-        $slug = $data['slug'] ? Str::slug($data['slug']) : Str::slug($data['title']);
-        if ($slug === '') {
-            $slug = $collection->slug;
+        if ($request->hasFile('image')) {
+            $data['image_path'] =$request->file('image')->store('gallery', 'public');
         }
-        if (Collection3D::where('slug', $slug)->where('id', '!=', $collection->id)->exists()) {
-            $slug .= '-' . Str::lower(Str::random(4));
-        }
-
-        $collection->update([
-            'title'       => $data['title'],
-            'slug'        => $slug,
-            'description' => $data['description'] ?? null,
-        ]);
-
-        return back()->with('success', 'Collection 3D "' . $collection->title . '" berhasil diperbarui.');
-    }
-
-    public function destroyCollection(Collection3D $collection)
-    {
-        $title = $collection->title;
-        $collection->delete();
-
-        return back()->with('success', 'Collection 3D "' . $title . '" berhasil dihapus.');
-    }
-
-    public function storeMicroorganism(Request $request)
-    {
-        $data = $request->validate([
-            'collection_3d_id' => ['required', 'exists:collections_3d,id'],
-            'name'             => ['required', 'string', 'max:150'],
-            'category'         => ['nullable', 'string', 'max:100'],
-            'marker_key'       => ['required', 'string', 'max:150', 'unique:microorganisms,marker_key'],
-            'summary'          => ['nullable', 'string'],
-            'morphology'       => ['nullable', 'string'],
-            'classification'   => ['nullable', 'string', 'max:150'],
-            'role_or_impact'   => ['nullable', 'string'],
-            'photo_3d'         => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
-        ]);
-
-        $photoPath = null;
-        if ($request->hasFile('photo_3d')) {
-            $photoPath = $request->file('photo_3d')->store('microorganisms', 'public');
+        if ($request->hasFile('model_3d')) {
+            $data['model_3d_path'] =$request->file('model_3d')->store('gallery/models', 'public');
         }
 
-        $colTitle = Collection3D::find($data['collection_3d_id'])?->title ?? 'Umum';
+        GalleryItem::create($data);
 
-        Microorganism::create([
-            'collection_3d_id' => $data['collection_3d_id'],
-            'name'             => $data['name'],
-            'category'         => $data['category'] ?? $colTitle,
-            'marker_key'       => $data['marker_key'],
-            'summary'          => $data['summary'] ?? null,
-            'morphology'       => $data['morphology'] ?? null,
-            'classification'   => $data['classification'] ?? null,
-            'role_or_impact'   => $data['role_or_impact'] ?? null,
-            'photo_3d_path'    => $photoPath,
-        ]);
-
-        return back()->with('success', 'Item mikroorganisme "' . $data['name'] . '" berhasil disimpan.');
+        return back()->with('status', 'Item galeri ditambahkan.');
     }
 
-    public function updateMicroorganism(Request $request, Microorganism $microorganism)
+    public function updateGallery(Request $request, GalleryItem$gallery)
     {
-        $data = $request->validate([
-            'collection_3d_id' => ['required', 'exists:collections_3d,id'],
-            'name'             => ['required', 'string', 'max:150'],
-            'category'         => ['nullable', 'string', 'max:100'],
-            'marker_key'       => ['required', 'string', 'max:150', 'unique:microorganisms,marker_key,' . $microorganism->id],
-            'summary'          => ['nullable', 'string'],
-            'morphology'       => ['nullable', 'string'],
-            'classification'   => ['nullable', 'string', 'max:150'],
-            'role_or_impact'   => ['nullable', 'string'],
-            'photo_3d'         => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:5120'],
+        $data =$request->validate([
+            'title' => 'required|string|max:150',
+            'category' => 'nullable|string|max:100',
+            'description' => 'nullable|string',
+            'sort_order' => 'nullable|integer|min:0',
+            'image' => 'nullable|image|max:5120',
+            'model_3d' => 'nullable|file|max:51200',
         ]);
 
-        $photoPath = $microorganism->photo_3d_path;
-        if ($request->hasFile('photo_3d')) {
-            if ($photoPath) {
-                Storage::disk('public')->delete($photoPath);
+        if ($request->hasFile('image')) {
+            if ($gallery->image_path) {
+                Storage::disk('public')->delete($gallery->image_path);
             }
-            $photoPath = $request->file('photo_3d')->store('microorganisms', 'public');
+            $data['image_path'] =$request->file('image')->store('gallery', 'public');
+        }
+        if ($request->hasFile('model_3d')) {
+            if ($gallery->model_3d_path) {
+                Storage::disk('public')->delete($gallery->model_3d_path);
+            }
+            $data['model_3d_path'] =$request->file('model_3d')->store('gallery/models', 'public');
         }
 
-        $colTitle = Collection3D::find($data['collection_3d_id'])?->title ?? 'Umum';
+        $gallery->update($data);
 
-        $microorganism->update([
-            'collection_3d_id' => $data['collection_3d_id'],
-            'name'             => $data['name'],
-            'category'         => $data['category'] ?? $colTitle,
-            'marker_key'       => $data['marker_key'],
-            'summary'          => $data['summary'] ?? null,
-            'morphology'       => $data['morphology'] ?? null,
-            'classification'   => $data['classification'] ?? null,
-            'role_or_impact'   => $data['role_or_impact'] ?? null,
-            'photo_3d_path'    => $photoPath,
-        ]);
-
-        return back()->with('success', 'Data & deskripsi mikroorganisme "' . $microorganism->name . '" berhasil diperbarui.');
+        return back()->with('status', 'Item galeri diperbarui.');
     }
 
-    public function destroyMicroorganism(Microorganism $microorganism)
+    public function destroyGallery(GalleryItem $gallery)
     {
-        if ($microorganism->photo_3d_path) {
-            Storage::disk('public')->delete($microorganism->photo_3d_path);
+        if ($gallery->image_path) {
+            Storage::disk('public')->delete($gallery->image_path);
         }
+        if ($gallery->model_3d_path) {
+            Storage::disk('public')->delete($gallery->model_3d_path); }$gallery->delete();
 
-        $name = $microorganism->name;
-        $microorganism->delete();
+        return back()->with('status', 'Item galeri dihapus.');
+    }
 
-        return back()->with('success', 'Item mikroorganisme "' . $name . '" berhasil dihapus.');
+    public function editWeb()
+    {
+        $setting = WebSetting::firstOrCreate([]);
+        return view('admin.web', compact('setting'));
+    }
+
+    public function updateWeb(Request $request)
+    {
+        $data =$request->validate([
+            'hero_badge' => 'required|string|max:150',
+            'hero_title' => 'required|string|max:200',
+            'hero_subtitle' => 'nullable|string',
+            'download_url' => 'nullable|url|max:255',
+            'about_text' => 'nullable|string',
+            'install_guide' => 'nullable|string',
+            'usage_guide' => 'nullable|string',
+        ]);
+
+        $setting = WebSetting::firstOrCreate([]);
+        $setting->update($data);
+
+        return back()->with('status', 'Konten web disimpan.');
     }
 
     public function storeUser(Request $request)
     {
-        $data = $request->validate([
-            'name'     => ['required', 'string', 'max:120'],
-            'email'    => ['required', 'email', 'max:150', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:6'],
+        $data =$request->validate([
+            'name' => 'required|string|max:120',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|string|min:6',
         ]);
 
         User::create([
-            'name'     => $data['name'],
-            'email'    => $data['email'],
-            'password' => bcrypt($data['password']),
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => Hash::make($data['password']),
         ]);
 
-        return back()->with('success', 'Akun pengguna berhasil ditambahkan.');
+        return back()->with('status', 'Akun pengguna ditambahkan.');
     }
 
     public function destroyUser(User $user)
     {
-        $name = $user->name;
-        $user->delete();
+        if (Auth::id() === $user->id) { return back()->withErrors(['user' => 'Tidak bisa menghapus akun yang sedang login.']); }$user->delete();
 
-        return back()->with('success', 'Akun pengguna "' . $name . '" berhasil dihapus.');
+        return back()->with('status', 'Akun pengguna dihapus.');
+    }
+
+    public function logout(Request $request)
+    {
+        Auth::logout();
+        $request->session()->invalidate();$request->session()->regenerateToken();
+
+        return redirect()->route('admin.login');
     }
 }

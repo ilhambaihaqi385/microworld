@@ -1,36 +1,29 @@
-<?php
+﻿<?php
 
 use App\Http\Controllers\AdminAuthController;
 use App\Http\Controllers\AdminController;
-use App\Http\Controllers\Api\MicroWorldApiController;
+use App\Http\Controllers\WebController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/admin/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
-Route::post('/admin/login', [AdminAuthController::class, 'login'])->name('admin.login.submit');
-Route::post('/admin/logout', [AdminController::class, 'logout'])->name('admin.logout');
+Route::get('/', [WebController::class, 'index'])->name('web.home');
 
-Route::middleware('admin.auth')->group(function () {
-    Route::get('/', [AdminController::class, 'index'])->name('admin.dashboard');
+Route::prefix('admin')->group(function () {
+    Route::get('/login', [AdminAuthController::class, 'showLoginForm'])->name('admin.login');
+    Route::post('/login', [AdminAuthController::class, 'login'])->name('admin.login.submit');
+    Route::post('/logout', [AdminController::class, 'logout'])->name('admin.logout');
 
-    // CRUD khusus Collection 3D
-    Route::post('/admin/collections', [AdminController::class, 'storeCollection'])->name('admin.collections.store');
-    Route::put('/admin/collections/{collection}', [AdminController::class, 'updateCollection'])->name('admin.collections.update');
-    Route::delete('/admin/collections/{collection}', [AdminController::class, 'destroyCollection'])->name('admin.collections.destroy');
+    Route::middleware(['auth'])->group(function () {
+        Route::get('/', [AdminController::class, 'index'])->name('admin.dashboard');
 
-    Route::post('/admin/users', [AdminController::class, 'storeUser'])->name('admin.users.store');
-    Route::delete('/admin/users/{user}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
-    Route::post('/admin/microorganisms', [AdminController::class, 'storeMicroorganism'])->name('admin.microorganisms.store');
-    Route::put('/admin/microorganisms/{microorganism}', [AdminController::class, 'updateMicroorganism'])->name('admin.microorganisms.update');
-    Route::delete('/admin/microorganisms/{microorganism}', [AdminController::class, 'destroyMicroorganism'])->name('admin.microorganisms.destroy');
+        Route::get('/gallery', [AdminController::class, 'gallery'])->name('admin.gallery.index');
+        Route::post('/gallery', [AdminController::class, 'storeGallery'])->name('admin.gallery.store');
+        Route::put('/gallery/{gallery}', [AdminController::class, 'updateGallery'])->name('admin.gallery.update');
+        Route::delete('/gallery/{gallery}', [AdminController::class, 'destroyGallery'])->name('admin.gallery.destroy');
+
+        Route::get('/web', [AdminController::class, 'editWeb'])->name('admin.web.edit');
+        Route::put('/web', [AdminController::class, 'updateWeb'])->name('admin.web.update');
+
+        Route::post('/users', [AdminController::class, 'storeUser'])->name('admin.users.store');
+        Route::delete('/users/{user}', [AdminController::class, 'destroyUser'])->name('admin.users.destroy');
+    });
 });
-
-Route::prefix('api/v1')->group(function () {
-    Route::post('/auth/login', [MicroWorldApiController::class, 'login']);
-    Route::get('/collections', [MicroWorldApiController::class, 'collections']);
-    Route::get('/microorganisms', [MicroWorldApiController::class, 'microorganisms']);
-    Route::post('/scans', [MicroWorldApiController::class, 'recordScan']);
-});
-use App\Http\Controllers\AppPortalController;
-
-Route::get('/aplikasi-microworld', [AppPortalController::class, 'showUserPage'])->name('aplikasi-microworld.index');
-Route::get('/aplikasi-microworld/download/{filename}', [AppPortalController::class, 'downloadFile'])->name('aplikasi-microworld.download');
